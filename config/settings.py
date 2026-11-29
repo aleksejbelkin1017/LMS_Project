@@ -122,3 +122,11 @@ CELERY_RESULT_BACKEND = os.getenv("REDIS_URL")
 CELERY_TIMEZONE = TIME_ZONE  # Важно: берет таймзону из Django (Europe/Moscow)
 CELERY_TASK_TRACK_STARTED = True
 CELERY_TASK_TIME_LIMIT = 30 * 60
+
+# Расписание периодических задач
+CELERY_BEAT_SCHEDULE = {
+    'block-inactive-users': {
+        'task': 'users.tasks.block_inactive_users',
+        'schedule': datetime.timedelta(days=1), # Запускать раз в день
+    },
+}
