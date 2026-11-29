@@ -1,3 +1,6 @@
+from django.utils import timezone
+from datetime import timedelta
+from lms.tasks import send_course_update_email
 from lms.paginators import MyPagination
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -37,6 +40,22 @@ class CourseViewSet(viewsets.ModelViewSet):
 
     def perform_create(self, serializer):
         serializer.save(owner=self.request.user)
+
+    def perform_update(self, serializer):
+        # Получаем старую дату обновления до сохранения изменений
+        instance = self.get_object()
+        old_updated_at = instance.updated_at
+
+        # Сохраняем изменения
+        updated_instance = serializer.save()
+
+        # Проверяем, прошло ли больше 4 часов с последнего обновления
+        if timezone.now() - old_updated_at > timedelta(hours=4):
+            # Отправляем задачу в Celery
+            send_course_update_email.delay(
+                updated_instance.id,
+                updated_instance.name
+            )
 
 
 class LessonListCreateAPIView(generics.ListCreateAPIView):
@@ -80,6 +99,25 @@ class LessonRetrieveUpdateDestroyAPIView(generics.RetrieveUpdateDestroyAPIView):
         if user.groups.filter(name='Moderators').exists():
             return Lesson.objects.all()
         return Lesson.objects.filter(owner=user)
+
+    def perform_update(self, serializer):
+        instance = self.get_object()
+        course = instance.course
+        old_updated_at = course.updated_at
+
+        # Сохраняем изменения в уроке
+        serializer.save()
+
+        # Так как урок изменился, обновляем дату обновления родительского курса
+        course.updated_at = timezone.now()
+        course.save(update_fields=['updated_at'])
+
+        # Проверяем, прошло ли больше 4 часов
+        if timezone.now() - old_updated_at > timedelta(hours=4):
+            send_course_update_email.delay(
+                course.id,
+                course.name
+            )
 
 
 class SubscriptionAPIView(APIView):
