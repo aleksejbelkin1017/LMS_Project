@@ -15,6 +15,10 @@ class Course(models.Model):
         null=True,
         blank=True
     )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name="Дата последнего обновления"
+    )
 
     class Meta:
         verbose_name = "Курс"
@@ -43,6 +47,10 @@ class Lesson(models.Model):
         verbose_name="Владелец",
         null=True,
         blank=True
+    )
+    updated_at = models.DateTimeField(
+        auto_now=True,
+        verbose_name="Дата последнего обновления"
     )
 
     class Meta:

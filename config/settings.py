@@ -24,6 +24,7 @@ INSTALLED_APPS = [
     "rest_framework_simplejwt",
     "django_filters",
     "drf_yasg",
+    "django_celery_beat",
     # Local
     "users.apps.UsersConfig",
     "lms.apps.LmsConfig",
@@ -114,3 +115,18 @@ STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY")
 
 # Инициализация Stripe
 stripe.api_key = STRIPE_SECRET_KEY
+
+# Настройки Celery
+CELERY_BROKER_URL = os.getenv("REDIS_URL")
+CELERY_RESULT_BACKEND = os.getenv("REDIS_URL")
+CELERY_TIMEZONE = TIME_ZONE  # Важно: берет таймзону из Django (Europe/Moscow)
+CELERY_TASK_TRACK_STARTED = True
+CELERY_TASK_TIME_LIMIT = 30 * 60
+
+# Расписание периодических задач
+CELERY_BEAT_SCHEDULE = {
+    'block-inactive-users': {
+        'task': 'users.tasks.block_inactive_users',
+        'schedule': datetime.timedelta(days=1), # Запускать раз в день
+    },
+}
