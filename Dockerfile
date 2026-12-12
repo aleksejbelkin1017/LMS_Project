@@ -13,8 +13,8 @@ ENV POETRY_VIRTUALENVS_CREATE=false \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
-# Ставим Poetry
-RUN pip install --no-cache-dir poetry==1.8.4
+# Ставим Poetry версии 2.x (она поддерживает новый формат pyproject.toml)
+RUN pip install --no-cache-dir poetry==2.1.1
 
 WORKDIR /app
 
@@ -30,5 +30,4 @@ COPY . .
 EXPOSE 8000
 
 # Команда по умолчанию — запуск dev-сервера.
-# В docker-compose.yml для celery worker/beat эта команда будет переопределена.
 CMD ["python", "manage.py", "runserver", "0.0.0.0:8000"]
