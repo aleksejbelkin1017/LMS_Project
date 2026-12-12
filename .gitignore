@@ -18,3 +18,5 @@ db.sqlite3
 # Tests and coverage
 .coverage
 htmlcov/
+
+celerybeat-schedule
