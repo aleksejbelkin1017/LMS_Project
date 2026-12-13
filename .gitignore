@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Django
+db.sqlite3
+/media/
+/staticfiles/
+
+# Environment
+.env
+
+# IDE
+.idea/
+.vscode/
+
+# Tests and coverage
+.coverage
+htmlcov/
+
+celerybeat-schedule*
